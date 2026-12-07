@@ -14,6 +14,7 @@
 
 #include "datos.h"
 #include "importar.h"
+#include "cuadrar.h"
 
 /* Etapa 0: crea la base y las tablas. */
 static int cmd_iniciar(void)
@@ -52,7 +53,7 @@ static void uso(const char *prog)
             "  iniciar                         crea conciliacion.db y sus tablas\n"
             "  estado                          muestra cuántos registros hay\n"
             "  importar <banco.csv> <conta.csv> carga los movimientos (borra los anteriores)\n"
-            "  cuadrar                         (etapa 2, pendiente)\n"
+            "  cuadrar                         empareja los movimientos del banco y contabilidad\n"
             "  reporte                         (etapa 3, pendiente)\n", prog);
 }
 
@@ -73,8 +74,9 @@ int main(int argc, char *argv[])
         }
         return importar_ejecutar(argv[2], argv[3]);
     }
-    if (strcmp(argv[1], "cuadrar") == 0 ||
-        strcmp(argv[1], "reporte") == 0) {
+    if (strcmp(argv[1], "cuadrar") == 0)
+        return cuadrar_ejecutar();
+    if (strcmp(argv[1], "reporte") == 0) {
         fprintf(stderr, "'%s' todavía no está implementado.\n", argv[1]);
         return 1;
     }
