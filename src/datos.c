@@ -104,3 +104,50 @@ long long datos_contar(sqlite3 *db, const char *sql)
     sqlite3_finalize(st);
     return n;
 }
+
+int datos_iniciar(sqlite3 *db)   { return datos_ejecutar(db, "BEGIN;"); }
+int datos_confirmar(sqlite3 *db) { return datos_ejecutar(db, "COMMIT;"); }
+int datos_cancelar(sqlite3 *db)  { return datos_ejecutar(db, "ROLLBACK;"); }
+
+int datos_vaciar(sqlite3 *db)
+{
+    /* Primero las tablas que apuntan a otras (claves foráneas) */
+    return datos_ejecutar(db,
+        "DELETE FROM alarmas;"
+        "DELETE FROM conciliacion;"
+        "DELETE FROM banco;"
+        "DELETE FROM contabilidad;");
+}
+
+int datos_insertar_movimiento(sqlite3 *db, Origen origen, const char *fecha,
+                              const char *referencia, const char *descripcion,
+                              long long monto, int linea)
+{
+    /* El nombre de una tabla no se puede pasar con '?', por eso hay dos
+       sentencias fijas y se elige una según el origen. */
+    const char *sql = (origen == ORIGEN_BANCO)
+        ? "INSERT INTO banco (fecha, referencia, descripcion, monto, linea) VALUES (?, ?, ?, ?, ?);"
+        : "INSERT INTO contabilidad (fecha, referencia, descripcion, monto, linea) VALUES (?, ?, ?, ?, ?);";
+
+    sqlite3_stmt *st = NULL;
+    if (sqlite3_prepare_v2(db, sql, -1, &st, NULL) != SQLITE_OK) {
+        fprintf(stderr, "Error al preparar: %s\n", sqlite3_errmsg(db));
+        return -1;
+    }
+    sqlite3_bind_text(st, 1, fecha, -1, SQLITE_STATIC);
+    if (referencia[0] != '\0')
+        sqlite3_bind_text(st, 2, referencia, -1, SQLITE_STATIC);
+    else
+        sqlite3_bind_null(st, 2);          /* sin referencia: NULL, no "" */
+    sqlite3_bind_text(st, 3, descripcion, -1, SQLITE_STATIC);
+    sqlite3_bind_int64(st, 4, monto);
+    sqlite3_bind_int(st, 5, linea);
+
+    int rc = sqlite3_step(st);
+    sqlite3_finalize(st);
+    if (rc != SQLITE_DONE) {
+        fprintf(stderr, "Error al guardar la línea %d: %s\n", linea, sqlite3_errmsg(db));
+        return -1;
+    }
+    return 0;
+}

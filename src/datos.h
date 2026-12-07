@@ -27,4 +27,20 @@ int datos_ejecutar(sqlite3 *db, const char *sql);
 /* Devuelve el resultado de un SELECT COUNT(*) ... o -1 si hay error. */
 long long datos_contar(sqlite3 *db, const char *sql);
 
+/* De dónde viene un movimiento. */
+typedef enum { ORIGEN_BANCO, ORIGEN_CONTABILIDAD } Origen;
+
+/* Transacciones: BEGIN / COMMIT / ROLLBACK. Devuelven 0 si van bien. */
+int datos_iniciar(sqlite3 *db);
+int datos_confirmar(sqlite3 *db);
+int datos_cancelar(sqlite3 *db);
+
+/* Borra todos los movimientos, parejas y alarmas, para cargar un mes nuevo. */
+int datos_vaciar(sqlite3 *db);
+
+/* Guarda un movimiento. monto va en centavos. Devuelve 0 si va bien. */
+int datos_insertar_movimiento(sqlite3 *db, Origen origen, const char *fecha,
+                              const char *referencia, const char *descripcion,
+                              long long monto, int linea);
+
 #endif

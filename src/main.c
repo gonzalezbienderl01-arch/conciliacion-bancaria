@@ -13,6 +13,7 @@
 #include <string.h>
 
 #include "datos.h"
+#include "importar.h"
 
 /* Etapa 0: crea la base y las tablas. */
 static int cmd_iniciar(void)
@@ -50,7 +51,7 @@ static void uso(const char *prog)
             "Uso: %s <subcomando>\n"
             "  iniciar                         crea conciliacion.db y sus tablas\n"
             "  estado                          muestra cuántos registros hay\n"
-            "  importar <banco.csv> <conta.csv> (etapa 1, pendiente)\n"
+            "  importar <banco.csv> <conta.csv> carga los movimientos (borra los anteriores)\n"
             "  cuadrar                         (etapa 2, pendiente)\n"
             "  reporte                         (etapa 3, pendiente)\n", prog);
 }
@@ -65,7 +66,14 @@ int main(int argc, char *argv[])
         return cmd_iniciar();
     if (strcmp(argv[1], "estado") == 0)
         return cmd_estado();
-    if (strcmp(argv[1], "importar") == 0 || strcmp(argv[1], "cuadrar") == 0 ||
+    if (strcmp(argv[1], "importar") == 0) {
+        if (argc != 4) {
+            fprintf(stderr, "Uso: %s importar <banco.csv> <contabilidad.csv>\n", argv[0]);
+            return 1;
+        }
+        return importar_ejecutar(argv[2], argv[3]);
+    }
+    if (strcmp(argv[1], "cuadrar") == 0 ||
         strcmp(argv[1], "reporte") == 0) {
         fprintf(stderr, "'%s' todavía no está implementado.\n", argv[1]);
         return 1;
