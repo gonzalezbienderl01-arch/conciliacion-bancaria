@@ -1,0 +1,6 @@
+conciliacion.db
+conciliacion.db-*
+build/
+conciliar
+*.o
+alarmas.txt
