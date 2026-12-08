@@ -19,7 +19,7 @@ make
 ./conciliar iniciar
 ./conciliar importar datos/banco_noviembre.csv datos/contabilidad_noviembre.csv
 ./conciliar cuadrar
-./conciliar estado
+./conciliar reporte
 ```
 
 | Subcomando | Etapa | Estado |
@@ -28,7 +28,7 @@ make
 | `./conciliar estado` | 0 · Conteo de registros | listo |
 | `./conciliar importar banco.csv conta.csv` | 1 · Importar CSV | listo |
 | `./conciliar cuadrar` | 2 · Emparejar movimientos | listo |
-| `./conciliar reporte` | 3 · Reporte y alarmas | pendiente |
+| `./conciliar reporte` | 3 · Reporte y alarmas | listo |
 
 ## Formato de los archivos
 
@@ -62,11 +62,38 @@ La regla 1 se aplica a todos los movimientos antes de empezar con la 2, para que
 
 Con los datos de ejemplo salen 21 parejas. Quedan 4 movimientos del banco y 3 de contabilidad sin pareja: son los errores puestos a propósito.
 
+## Alarmas
+
+`reporte` le pone un tipo a cada movimiento que quedó sin pareja y dice qué hacer:
+
+| Alarma | Qué pasó | Qué hacer |
+|---|---|---|
+| MONTO DISTINTO | Misma referencia en los dos lados, pero otro monto | Revisar el comprobante y corregir el monto |
+| DUPLICADO | Igual a otro movimiento que ya cuadró | Anular el registro repetido o reclamar al banco |
+| SOLO EN BANCO | El banco lo tiene y contabilidad no | Registrar el cargo o identificar el depósito |
+| SOLO EN CONTAB. | Contabilidad lo tiene y el banco no | Verificar si el cheque o pago ya se cobró |
+
+Cada alarma lleva su **efecto**: cuánto aporta a la diferencia banco − contabilidad. Al final se comprueba que la suma de los efectos sea igual a la diferencia de saldos; si no, avisa cuánto queda sin explicar.
+
+Las alarmas se muestran en rojo en la terminal, se guardan en la tabla `alarmas` y se agregan al final de `alarmas.txt` con la fecha y la hora, así queda el historial de cada conciliación.
+
+Con los datos de ejemplo salen 6 alarmas que explican los RD$20,125.06 de diferencia:
+
+```
+ 1. MONTO DISTINTO  2026-11-12  T-2215      efecto -RD$11,205.00
+ 2. DUPLICADO       2026-11-14  FAC-3307    efecto RD$17,300.00
+ 3. SOLO EN BANCO   2026-11-19  TRF-8841    efecto RD$6,200.00
+ 4. SOLO EN CONTAB. 2026-11-27  CK-1048     efecto RD$8,500.00
+ 5. SOLO EN BANCO   2026-11-30  COM-1130    efecto -RD$350.00
+ 6. SOLO EN BANCO   2026-11-30  ITB-1130    efecto -RD$319.94
+```
+
 ## Base de datos
 
 - `banco` y `contabilidad`: fecha, referencia, descripción y monto de cada movimiento.
 - `conciliacion`: qué movimiento del banco va con cuál de contabilidad. `UNIQUE` en ambos lados para que cada movimiento se use una sola vez.
-- `alarmas`: las diferencias encontradas.
+- `alarmas`: las diferencias encontradas, con su tipo y su efecto.
+- `estado`: si los movimientos cargados ya se cuadraron (`reporte` lo exige).
 
 ## Decisiones
 
