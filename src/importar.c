@@ -33,24 +33,6 @@ typedef struct {
     long long suma; /* suma de montos cargados, en centavos */
 } Resumen;
 
-/* Escribe centavos como RD$ con comas: -1234567 -> -RD$12,345.67 */
-static void formato_pesos(long long c, char *dst, size_t n)
-{
-    char dig[24];
-    long long a = c < 0 ? -c : c;
-    snprintf(dig, sizeof dig, "%lld", a / 100);
-
-    char con_comas[32];
-    size_t len = strlen(dig), k = 0;
-    for (size_t i = 0; i < len; i++) {
-        if (i > 0 && (len - i) % 3 == 0)
-            con_comas[k++] = ',';
-        con_comas[k++] = dig[i];
-    }
-    con_comas[k] = '\0';
-    snprintf(dst, n, "%sRD$%s.%02lld", c < 0 ? "-" : "", con_comas, a % 100);
-}
-
 static void aviso(const char *archivo, int linea, const char *motivo, Resumen *r)
 {
     r->malas++;
@@ -137,7 +119,7 @@ static int cargar_archivo(sqlite3 *db, const char *ruta, Origen origen, Resumen 
 static void mostrar(const char *nombre, const char *ruta, const Resumen *r)
 {
     char suma[64];
-    formato_pesos(r->suma, suma, sizeof suma);
+    pesos_a_texto(r->suma, suma, sizeof suma);
     printf("%-13s %s\n", nombre, ruta);
     printf("  %d movimientos cargados", r->cargadas);
     if (r->malas > 0)
@@ -175,7 +157,7 @@ int importar_ejecutar(const char *ruta_banco, const char *ruta_conta)
     mostrar("Contabilidad:", ruta_conta, &rc);
     if (rb.suma != rc.suma) {
         char dif[64];
-        formato_pesos(rb.suma - rc.suma, dif, sizeof dif);
+        pesos_a_texto(rb.suma - rc.suma, dif, sizeof dif);
         printf("Diferencia de saldos (banco - contabilidad): %s\n", dif);
     } else {
         printf("Los saldos netos coinciden.\n");

@@ -142,3 +142,21 @@ int csv_normalizar_fecha(const char *txt, char *dst, size_t n)
     int k = snprintf(dst, n, "%04d-%02d-%02d", a, m, d);
     return (k == 10 && (size_t)k < n) ? 0 : -1;
 }
+
+void pesos_a_texto(long long c, char *dst, size_t n)
+{
+    char dig[24];
+    long long a = c < 0 ? -c : c;
+    snprintf(dig, sizeof dig, "%lld", a / 100);
+
+    /* Pone una coma cada tres dígitos, contando desde la derecha */
+    char con_comas[32];
+    size_t len = strlen(dig), k = 0;
+    for (size_t i = 0; i < len; i++) {
+        if (i > 0 && (len - i) % 3 == 0)
+            con_comas[k++] = ',';
+        con_comas[k++] = dig[i];
+    }
+    con_comas[k] = '\0';
+    snprintf(dst, n, "%sRD$%s.%02lld", c < 0 ? "-" : "", con_comas, a % 100);
+}

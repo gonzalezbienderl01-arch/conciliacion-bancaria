@@ -30,4 +30,8 @@ int csv_monto_a_centavos(const char *txt, long long *centavos);
    (al menos 11 bytes). Devuelve 0 si es válida, -1 si no. */
 int csv_normalizar_fecha(const char *txt, char *dst, size_t n);
 
+/* Escribe centavos como texto: -1234567 -> "-RD$12,345.67".
+   dst debe tener al menos 32 bytes. */
+void pesos_a_texto(long long centavos, char *dst, size_t n);
+
 #endif
