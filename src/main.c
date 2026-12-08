@@ -15,6 +15,7 @@
 #include "datos.h"
 #include "importar.h"
 #include "cuadrar.h"
+#include "reporte.h"
 
 /* Etapa 0: crea la base y las tablas. */
 static int cmd_iniciar(void)
@@ -54,7 +55,7 @@ static void uso(const char *prog)
             "  estado                          muestra cuántos registros hay\n"
             "  importar <banco.csv> <conta.csv> carga los movimientos (borra los anteriores)\n"
             "  cuadrar                         empareja los movimientos del banco y contabilidad\n"
-            "  reporte                         (etapa 3, pendiente)\n", prog);
+            "  reporte                         muestra y guarda las alarmas\n", prog);
 }
 
 int main(int argc, char *argv[])
@@ -76,10 +77,9 @@ int main(int argc, char *argv[])
     }
     if (strcmp(argv[1], "cuadrar") == 0)
         return cuadrar_ejecutar();
-    if (strcmp(argv[1], "reporte") == 0) {
-        fprintf(stderr, "'%s' todavía no está implementado.\n", argv[1]);
-        return 1;
-    }
+    if (strcmp(argv[1], "reporte") == 0)
+        return reporte_ejecutar();
+
     uso(argv[0]);
     return 1;
 }
