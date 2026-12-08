@@ -4,7 +4,7 @@
 /*  Matricula: 2024-1302                                  */
 /*  Seccion:   Miercoles                                  */
 /*  Practica:  Proyecto Final - Conciliacion Bancaria     */
-/*  Fecha:     01/12/2026                                 */
+/*  Fecha:     08/12/2026                                 */
 /*  Link Practica: https://github.com/gonzalezbienderl01-arch/conciliacion-bancaria */
 /*********************************************************/
 
