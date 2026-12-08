@@ -24,7 +24,24 @@ $(SQLITE): lib/sqlite/sqlite3.c | build
 build:
 > mkdir -p build
 
+# Corre todo con los datos de ejemplo (para la presentación)
+demo: conciliar
+> rm -f conciliacion.db conciliacion.db-*
+> ./conciliar importar datos/banco_noviembre.csv datos/contabilidad_noviembre.csv
+> @echo
+> ./conciliar cuadrar
+> @echo
+> ./conciliar reporte
+
+# Pruebas: las del lector CSV y las del programa completo
+build/test_csv: pruebas/test_csv.c src/csv.c src/csv.h | build
+> $(CC) $(CFLAGS) -Isrc pruebas/test_csv.c src/csv.c -o $@
+
+test: conciliar build/test_csv
+> ./build/test_csv
+> sh pruebas/pruebas.sh
+
 clean:
 > rm -rf build conciliar
 
-.PHONY: all clean
+.PHONY: all demo test clean
