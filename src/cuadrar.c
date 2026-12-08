@@ -188,7 +188,8 @@ int cuadrar_ejecutar(void)
         if (limpio && k.por_referencia >= 0)
             k.por_monto_fecha = pasada(db, SQL_REGLA_MONTO_FECHA, "monto_fecha");
 
-        ok = limpio && k.por_referencia >= 0 && k.por_monto_fecha >= 0;
+        ok = limpio && k.por_referencia >= 0 && k.por_monto_fecha >= 0 &&
+             datos_marcar_cuadrado(db) == 0;
     }
 
     if (!ok || datos_confirmar(db) != 0) {

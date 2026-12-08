@@ -38,6 +38,10 @@ int datos_cancelar(sqlite3 *db);
 /* Borra todos los movimientos, parejas y alarmas, para cargar un mes nuevo. */
 int datos_vaciar(sqlite3 *db);
 
+/* Anota que los movimientos ya se cuadraron, y lo consulta (1 = sí). */
+int datos_marcar_cuadrado(sqlite3 *db);
+int datos_esta_cuadrado(sqlite3 *db);
+
 /* Guarda un movimiento. monto va en centavos. Devuelve 0 si va bien. */
 int datos_insertar_movimiento(sqlite3 *db, Origen origen, const char *fecha,
                               const char *referencia, const char *descripcion,

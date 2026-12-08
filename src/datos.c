@@ -54,6 +54,10 @@ static const char *ESQUEMA =
     "  monto     INTEGER NOT NULL,"
     "  detalle   TEXT    NOT NULL,"
     "  creada    TEXT    NOT NULL DEFAULT (datetime('now', 'localtime')));"
+    /* Marca si los movimientos cargados ya se cuadraron (1) o no (0) */
+    "CREATE TABLE IF NOT EXISTS estado ("
+    "  clave TEXT PRIMARY KEY,"
+    "  valor INTEGER NOT NULL);"
     /* Índices: la búsqueda de parejas filtra por monto y por referencia */
     "CREATE INDEX IF NOT EXISTS idx_conta_monto ON contabilidad (monto, fecha);"
     "CREATE INDEX IF NOT EXISTS idx_conta_ref   ON contabilidad (referencia);";
@@ -116,7 +120,20 @@ int datos_vaciar(sqlite3 *db)
         "DELETE FROM alarmas;"
         "DELETE FROM conciliacion;"
         "DELETE FROM banco;"
-        "DELETE FROM contabilidad;");
+        "DELETE FROM contabilidad;"
+        "INSERT OR REPLACE INTO estado (clave, valor) VALUES ('cuadrado', 0);");
+}
+
+int datos_marcar_cuadrado(sqlite3 *db)
+{
+    return datos_ejecutar(db,
+        "INSERT OR REPLACE INTO estado (clave, valor) VALUES ('cuadrado', 1);");
+}
+
+int datos_esta_cuadrado(sqlite3 *db)
+{
+    return datos_contar(db,
+        "SELECT COUNT(*) FROM estado WHERE clave = 'cuadrado' AND valor = 1;") > 0;
 }
 
 int datos_insertar_movimiento(sqlite3 *db, Origen origen, const char *fecha,
